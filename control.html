@@ -1,0 +1,1045 @@
+<!--
+========================================================================
+   HOLD ON ! TU AS VRAIMENT OUVERT LE CODE SOURCE ?!
+========================================================================
+   1. Bravo, tu es officiellement assez vieux pour avoir le réflexe
+      "Clic droit -> Afficher le code source" en 2026.
+   2. Oui, tout est en vanilla HTML/CSS/JS dans un seul fichier.
+      Pas de React, pas de Webpack, pas de 400 Mo de node_modules.
+      À l'ancienne, comme toi.
+   3. Non, modifier `chosenAge` ne te rendra pas tes 25 ans.
+   4. Va jeter un œil dans la Console (F12) tant que tu y es.
+
+   Bon anniversaire quand même, Geoffroy.
+========================================================================
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Protocole de Datation — Vérification d'identité</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.4s ease;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      font-size: calc(15px * var(--font-scale));
+      transition: font-size 0.3s ease;
+    }
+
+    .top-bar {
+      background: #1f2937;
+      color: #f9fafb;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .badge {
+      background: #374151;
+      padding: 3px 8px;
+      border-radius: 99px;
+      color: #d1d5db;
+    }
+
+    .progress-track {
+      height: 4px;
+      background: #e5e7eb;
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .content {
+      padding: 22px 20px;
+    }
+
+    .step {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 1.25em;
+      margin: 0 0 8px 0;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92em;
+      margin: 0 0 18px 0;
+      line-height: 1.45;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 9px;
+      background: var(--primary);
+      color: white;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-option {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95em;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-option:active {
+      background: #f3f4f6;
+    }
+
+    .btn-option.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .btn-option.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.error {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .feedback.success {
+      background: var(--success-bg);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Step 1: Age Slider */
+    .age-display {
+      text-align: center;
+      font-size: 3em;
+      font-weight: 800;
+      margin: 12px 0 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .age-comment {
+      text-align: center;
+      font-size: 0.85em;
+      color: var(--muted);
+      min-height: 20px;
+      margin-bottom: 16px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 10px 0 22px 0;
+      accent-color: var(--primary);
+      height: 8px;
+    }
+
+    /* Step 2: Bad UI Month-Year Scroll */
+    .year-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86em;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .year-scroller {
+      height: 215px;
+      overflow-y: auto;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fafafa;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .year-item {
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.98em;
+    }
+
+    .year-item:active {
+      background: #e5e7eb;
+    }
+
+    .year-tag {
+      font-size: 0.72em;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    /* Media / SVG Container */
+    .media-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 120px;
+    }
+
+    .media-box img {
+      max-width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    /* Step 4: Presbyopia */
+    .captcha-box {
+      background: #f3f4f6;
+      border: 1px dashed #9ca3af;
+      border-radius: 8px;
+      padding: 20px 12px;
+      text-align: center;
+      margin-bottom: 14px;
+      user-select: none;
+    }
+
+    #presby-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #374151;
+      font-size: 15px;
+      transition: font-size 0.5s ease, opacity 0.5s ease;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .accessibility-rescue {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 9px;
+      color: #92400e;
+      font-size: 0.92em;
+      animation: fadeIn 0.4s ease;
+    }
+
+    /* Step 5: T9 */
+    .t9-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.45em;
+      font-weight: 700;
+      text-align: center;
+      background: #111827;
+      color: #10b981;
+      padding: 16px;
+      border-radius: 10px;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .t9-timer {
+      text-align: right;
+      font-size: 0.8em;
+      font-family: monospace;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Step 7: Final & ASCII Video */
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9em;
+    }
+
+    .stat-val {
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .terminal-player {
+      margin-top: 18px;
+      background: #0d1117;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #30363d;
+    }
+
+    .terminal-header {
+      background: #161b22;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: monospace;
+      font-size: 11px;
+      color: #8b949e;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .ascii-screen {
+      padding: 14px 10px;
+      color: #3fb950;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.3;
+      white-space: pre;
+      text-align: center;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .ascii-screen.logs-mode {
+      text-align: left;
+      align-items: flex-start;
+      justify-content: flex-start;
+      white-space: pre-wrap;
+      font-size: 11px;
+      color: #8b949e;
+      padding: 14px;
+    }
+
+    /* Encart Liquidation judiciaire (épée 40 ans) */
+    .liquidation-box {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .liquidation-title {
+      font-size: 0.8em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #92400e;
+      margin-bottom: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .liquidation-text {
+      font-size: 0.88em;
+      color: #78350f;
+      margin: 0 0 12px 0;
+      line-height: 1.4;
+    }
+
+    .sword-reveal {
+      display: none;
+      margin-top: 12px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .sword-reveal img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #d97706;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .sword-caption {
+      font-size: 0.85em;
+      color: #78350f;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .next-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="top-bar">
+      <span id="dossier-name">DOSSIER : GEOFFREY</span>
+      <span class="badge" id="step-badge">1 / 6</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="content">
+
+      <!-- ÉTAPE 1 : CURSEUR D'ÂGE -->
+      <div class="step active" id="step-1">
+        <h1>Déclaration sur l'honneur</h1>
+        <p class="subtitle">
+          Bon anniversaire ! Enfin, j'ai un petit doute entre <strong>42 et 45 ans</strong>. Règle-le toi-même avant d'accéder à ton message.
+        </p>
+
+        <div class="age-display"><span id="age-val">42</span> ans</div>
+        <div class="age-comment" id="age-comment">Affichage standard</div>
+
+        <input type="range" id="age-slider" min="42" max="45" value="42" step="1">
+
+        <button class="btn" id="btn-step-1" onclick="validateAge()">Valider mon âge</button>
+
+        <div class="feedback error" id="fb-step-1">
+          <strong>⚠️ Âge déclaré jugé suspect.</strong><br>
+          Pour éviter toute fraude administrative, merci de prouver votre datation réelle via notre protocole Carbone 14.
+        </div>
+
+        <div class="next-wrap" id="next-1">
+          <button class="btn" onclick="goToStep(2)">Lancer la vérification</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 2 : SCROLL MOIS/ANNÉE FAÇON BAD UI -->
+      <div class="step" id="step-2">
+        <h1>Mois et année de naissance</h1>
+        <p class="subtitle">
+          Sélectionnez précisément votre mois de naissance dans la liste ci-dessous. (Pas de barre de recherche, désolé.)
+        </p>
+
+        <div class="year-banner" id="year-banner">
+          Départ : Décembre 2026. Oui, c'est mois par mois. Bon courage.
+        </div>
+
+        <div class="year-scroller" id="year-scroller"></div>
+
+        <div class="feedback" id="fb-step-2"></div>
+        <div class="next-wrap" id="next-2">
+          <button class="btn" onclick="goToStep(3)">Épreuve suivante</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 3 : PÉRITEL -->
+      <div class="step" id="step-3">
+        <h1>Sécurité matérielle</h1>
+        <p class="subtitle">
+          Identifiez la fonction principale de cet accessoire d'époque :
+        </p>
+
+        <div class="media-box" style="background:#f9fafb;">
+          <svg width="220" height="90" viewBox="0 0 220 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 14 H195 C202 14 206 18 206 25 V62 C206 69 201 75 194 75 H34 L16 58 V25 C16 18 20 14 25 14 Z" fill="#1f2937" stroke="#111827" stroke-width="3"/>
+            <path d="M30 20 H190 C195 20 198 23 198 28 V59 C198 64 195 67 190 67 H38 L24 54 V28 C24 23 26 20 30 20 Z" fill="#374151"/>
+            <g fill="#d1d5db">
+              <rect x="42" y="28" width="4" height="12" rx="1"/>
+              <rect x="57" y="28" width="4" height="12" rx="1"/>
+              <rect x="72" y="28" width="4" height="12" rx="1"/>
+              <rect x="87" y="28" width="4" height="12" rx="1"/>
+              <rect x="102" y="28" width="4" height="12" rx="1"/>
+              <rect x="117" y="28" width="4" height="12" rx="1"/>
+              <rect x="132" y="28" width="4" height="12" rx="1"/>
+              <rect x="147" y="28" width="4" height="12" rx="1"/>
+              <rect x="162" y="28" width="4" height="12" rx="1"/>
+              <rect x="177" y="28" width="4" height="12" rx="1"/>
+            </g>
+            <g fill="#d1d5db">
+              <rect x="49" y="48" width="4" height="12" rx="1"/>
+              <rect x="64" y="48" width="4" height="12" rx="1"/>
+              <rect x="79" y="48" width="4" height="12" rx="1"/>
+              <rect x="94" y="48" width="4" height="12" rx="1"/>
+              <rect x="109" y="48" width="4" height="12" rx="1"/>
+              <rect x="124" y="48" width="4" height="12" rx="1"/>
+              <rect x="139" y="48" width="4" height="12" rx="1"/>
+              <rect x="154" y="48" width="4" height="12" rx="1"/>
+              <rect x="169" y="48" width="4" height="12" rx="1"/>
+              <rect x="184" y="48" width="4" height="12" rx="1"/>
+            </g>
+          </svg>
+        </div>
+
+        <button class="btn-option" onclick="checkPeritel(this, false)">Un grattoir ergonomique pour nettoyer la langue</button>
+        <button class="btn-option" onclick="checkPeritel(this, false)">Un peigne anti-poux de précision</button>
+        <button class="btn-option" onclick="checkPeritel(this, true)">Un truc impossible à brancher à l'aveugle derrière une télé de 35 kg</button>
+
+        <div class="feedback" id="fb-step-3"></div>
+        <div class="next-wrap" id="next-3">
+          <button class="btn" onclick="goToStep(4)">Épreuve suivante</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 4 : PRESBYTIE -->
+      <div class="step" id="step-4">
+        <h1>Contrôle CAPTCHA ISO-9001</h1>
+        <p class="subtitle">
+          Recopiez simplement le code ci-dessous pour confirmer que vous êtes bien humain :
+        </p>
+
+        <div class="captcha-box">
+          <span id="presby-text">G30-FR0Y-44</span>
+        </div>
+
+        <input type="text" class="text-input" id="presby-input" placeholder="Tapez le code ici..." autocomplete="off">
+
+        <div class="accessibility-rescue" id="presby-rescue">
+          <strong>Aide à la lecture détectée :</strong><br>
+          Tu es en train de tendre le bras pour lire, c'est ça ?
+          <button class="btn" style="margin-top:10px; background:#b45309;" onclick="goToStep(5)">Oui, passez à la suite</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 5 : T9 -->
+      <div class="step" id="step-5">
+        <h1>Cryptanalyse rapide</h1>
+        <p class="subtitle">
+          Décodez ce message intercepté sur un réseau d'époque :
+        </p>
+
+        <div class="t9-code">7777 2 555 88 8</div>
+        <div class="t9-timer">Chrono : <span id="t9-clock">0.0</span> s</div>
+
+        <button class="btn-option" onclick="checkT9(this, true)">« Salut »</button>
+        <button class="btn-option" onclick="checkT9(this, false)">Un numéro de série de carte mère</button>
+        <button class="btn-option" onclick="checkT9(this, false)">Un mot de passe Wi-Fi par défaut</button>
+
+        <div class="feedback" id="fb-step-5"></div>
+        <div class="next-wrap" id="next-5">
+          <button class="btn" onclick="goToStep(6)">Dernière épreuve</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 6 : CRAYON DE BOIS / CASSETTE -->
+      <div class="step" id="step-6">
+        <h1>Vérification culturelle</h1>
+        <p class="subtitle">
+          Dernier contrôle. Comment appelez-vous cet objet ?
+        </p>
+
+        <div class="media-box">
+          <img id="pencil-img" src="https://orca-innovation.fr/434-large_default/crayon-de-bois-hb.jpg" alt="Crayon de bois">
+        </div>
+
+        <button class="btn-option" onclick="checkPencil(this, 'bois')">Un crayon de bois</button>
+        <button class="btn-option" onclick="checkPencil(this, 'papier')">Un crayon à papier</button>
+        <button class="btn-option" onclick="checkPencil(this, 'cassette')">Un outil de maintenance pour rembobiner une cassette audio</button>
+
+        <div class="feedback" id="fb-step-6"></div>
+        <div class="next-wrap" id="next-6">
+          <button class="btn" onclick="goToStep(7)">Voir le verdict final</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 7 : VERDICT + VIDÉO ASCII + COMMUNIQUÉ DE LIQUIDATION -->
+      <div class="step" id="step-7">
+        <h1>Datation confirmée</h1>
+        <p class="subtitle">
+          Bilan officiel pour <strong>Geoffroy</strong> (c'est bon cette fois, je l'ai bien écrit ?).
+        </p>
+
+        <div class="stat-row">
+          <span>Âge certifié</span>
+          <span class="stat-val" id="final-age">44 ans (± 1 an)</span>
+        </div>
+        <div class="stat-row">
+          <span>Statut de la jeunesse</span>
+          <span class="stat-val" style="color:#dc2626;">Deprecated</span>
+        </div>
+        <div class="stat-row" style="border-bottom:none;">
+          <span>Proba que je retienne ton âge en 2027</span>
+          <span class="stat-val">18 %</span>
+        </div>
+
+        <div class="terminal-player">
+          <div class="terminal-header">
+            <div class="dots">
+              <div class="dot" style="background:#ff5f56;"></div>
+              <div class="dot" style="background:#ffbd2e;"></div>
+              <div class="dot" style="background:#27c93f;"></div>
+            </div>
+            <span>celebration_budget_0eur.sh</span>
+          </div>
+          <div class="ascii-screen" id="ascii-screen"></div>
+        </div>
+
+        <!-- COMMUNIQUÉ DE LIQUIDATION (apparaît 2,5s après le gâteau) -->
+        <div class="liquidation-box" id="liquidation-box">
+          <div class="liquidation-title">📦 Communiqué de liquidation judiciaire</div>
+          <p class="liquidation-text">
+            Dossier <strong>#40ANS-EPEE</strong> : suite à la faillite du forgeron, un reliquat de commande a pu être récupéré pour clôturer le litige.
+          </p>
+          <button class="btn" id="btn-liquidation" style="background:#b45309;" onclick="revealSword()">
+            Récupérer le reliquat de ton cadeau des 40 ans
+          </button>
+
+          <div class="sword-reveal" id="sword-reveal">
+            <img src="epee.jpg" alt="Reliquat de l'épée des 40 ans">
+            <p class="sword-caption">
+              On a fait au mieux avec le budget restant sur Temu. Tous nos noms sont bien gravés sur la lame (mais faut prévoir une bonne loupe).
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EASTER EGGS CONSOLE (pour les curieux qui appuient sur F12)
+    // =========================================================================
+    console.log(
+      "%c⚠️ ALERTE AUDIT DEVTOOLS",
+      "background:#dc2626; color:#fff; font-size:14px; font-weight:bold; padding:4px 8px; border-radius:4px;"
+    );
+    console.log(
+      "%cOn t'a vu ouvrir la console, Geoffroy. Tu cherches quoi ? Un bug ou la réponse au T9 ?",
+      "color:#1d4ed8; font-size:12px;"
+    );
+    console.log(
+      "%cAstuce : essaie de taper rajeunir() ou tricher() dans cette console.",
+      "color:#6b7280; font-style:italic;"
+    );
+
+    window.rajeunir = function() {
+      console.error("Error 403 (Forbidden): Opération irréversible. La garantie constructeur a expiré.");
+      return "Nice try.";
+    };
+
+    window.tricher = function() {
+      console.warn("Tentative de bypass détectée. Ajout de +2 ans de pénalité sur ton âge officiel.");
+      return "Dommage.";
+    };
+
+    const misspellings = [
+      "DOSSIER : GEOFFREY",
+      "VÉRIF : JOFFREY",
+      "CONTRÔLE : GODEFROY",
+      "AUDIT : JEOFFROI",
+      "ANALYSE : GEOFROY",
+      "BILAN : GEOFFROIS",
+      "VALIDÉ : GEOFFROY ✓"
+    ];
+
+    // TODO: demander discrètement à sa femme son vrai âge pour l'an prochain
+    let chosenAge = 42;
+    let t9Interval = null;
+    let t9Start = 0;
+    let t9Answered = false;
+    let asciiInterval = null;
+
+    // --- ÉTAPE 1 : SLIDER ---
+    const ageSlider = document.getElementById('age-slider');
+    const ageVal = document.getElementById('age-val');
+    const ageComment = document.getElementById('age-comment');
+
+    ageSlider.addEventListener('input', () => {
+      chosenAge = parseInt(ageSlider.value, 10);
+      ageVal.textContent = chosenAge;
+
+      const progress = (chosenAge - 42) / 3;
+      document.body.style.backgroundColor = `rgb(${243 + Math.round(progress * 8)}, ${244 - Math.round(progress * 6)}, ${246 - Math.round(progress * 32)})`;
+      document.documentElement.style.setProperty('--font-scale', (1 + progress * 0.14).toFixed(2));
+
+      const comments = {
+        42: "Affichage standard",
+        43: "Zoom confort +5 % activé",
+        44: "Mode confort visuel + filtre anti-lumière bleue",
+        45: "Mode « Grands Caractères » activé par précaution"
+      };
+      ageComment.textContent = comments[chosenAge];
+    });
+
+    function validateAge() {
+      document.getElementById('btn-step-1').style.display = 'none';
+      ageSlider.disabled = true;
+      document.getElementById('fb-step-1').classList.add('show');
+      document.getElementById('next-1').style.display = 'block';
+    }
+
+    // --- NAVIGATION ---
+    function goToStep(num) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step-' + num).classList.add('active');
+
+      document.getElementById('dossier-name').textContent = misspellings[num - 1];
+      document.getElementById('step-badge').textContent = num <= 6 ? `${num} / 6` : 'FIN';
+      document.getElementById('progress-fill').style.width = `${Math.min(((num - 1) / 6) * 100, 100)}%`;
+
+      if (num === 2) initYearScroller();
+      if (num === 4) initPresbyopia();
+      if (num === 5) initT9Timer();
+      if (num === 7) initFinal();
+    }
+
+    // --- ÉTAPE 2 : SCROLL MOIS/ANNÉE (BAD UI) ---
+    let scrollerInitialized = false;
+    function initYearScroller() {
+      if (scrollerInitialized) return;
+      scrollerInitialized = true;
+
+      const scroller = document.getElementById('year-scroller');
+      const banner = document.getElementById('year-banner');
+      const months = [
+        "Décembre", "Novembre", "Octobre", "Septembre", "Août", "Juillet",
+        "Juin", "Mai", "Avril", "Mars", "Février", "Janvier"
+      ];
+
+      const milestones = {
+        2026: "Départ : Décembre 2026. Oui, c'est mois par mois. Bon courage.",
+        2023: "On descend doucement… (un peu long, non ?)",
+        2020: "2020 : le confinement, déjà 6 ans.",
+        2016: "2016 : Pokémon Go, c'était il y a 10 ans.",
+        2012: "2012 : Gangnam Style. Le pouce tient le coup ?",
+        2007: "2007 : sortie du premier iPhone. On n'est même pas à la moitié.",
+        2004: "2004 : création de Facebook.",
+        2001: "2001 : sortie du premier Shrek.",
+        1998: "1998 : Et 1, et 2, et 3 zéro… courage.",
+        1994: "1994 : sortie de la PlayStation 1.",
+        1991: "1991 : le pouce commence sérieusement à chauffer.",
+        1986: "1986 : attention à la tendinite de l'index.",
+        1982: "1982 : zone de datation critique atteinte."
+      };
+
+      const frag = document.createDocumentFragment();
+      for (let y = 2026; y >= 1978; y--) {
+        for (let m = 0; m < 12; m++) {
+          const div = document.createElement('div');
+          div.className = 'year-item';
+          div.innerHTML = `<span>${months[m]} ${y}</span><span class="year-tag">Choisir</span>`;
+          div.onclick = () => selectYear(months[m], y);
+          frag.appendChild(div);
+        }
+      }
+      scroller.appendChild(frag);
+
+      scroller.addEventListener('scroll', () => {
+        const idx = Math.floor(scroller.scrollTop / 52);
+        const currentYear = 2026 - Math.floor(idx / 12);
+
+        const keys = Object.keys(milestones).map(Number).sort((a, b) => b - a);
+        for (const k of keys) {
+          if (currentYear <= k) {
+            banner.textContent = milestones[k];
+          }
+        }
+      });
+    }
+
+    function selectYear(month, year) {
+      const fb = document.getElementById('fb-step-2');
+      fb.classList.add('show');
+      if (year > 1990) {
+        fb.className = 'feedback error show';
+        fb.textContent = `${month} ${year} ? Allez, un peu de sérieux, continue de scroller.`;
+      } else {
+        fb.className = 'feedback success show';
+        fb.textContent = `${month} ${year} enregistré. Distance de scroll compatible avec un utilisateur né avant le Wi-Fi.`;
+        document.getElementById('next-2').style.display = 'block';
+      }
+    }
+
+    // --- ÉTAPE 3 : PÉRITEL ---
+    function checkPeritel(btn, isCorrect) {
+      const fb = document.getElementById('fb-step-3');
+      fb.classList.add('show');
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.className = 'feedback success show';
+        fb.textContent = "Exact. Et il y avait toujours une broche tordue qui coupait le son.";
+        document.getElementById('next-3').style.display = 'block';
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback error show';
+        fb.textContent = "Faux. Ne fais pas semblant de ne pas reconnaître une Péritel.";
+      }
+    }
+
+    // --- ÉTAPE 4 : PRESBYTIE ---
+    function initPresbyopia() {
+      const input = document.getElementById('presby-input');
+      const text = document.getElementById('presby-text');
+      const rescue = document.getElementById('presby-rescue');
+      let size = 15;
+      let triggered = false;
+
+      // Oui, c'est volontairement impossible à lire. Désolé pour tes yeux.
+      function shrink() {
+        size = Math.max(5.5, size - 2.5);
+        text.style.fontSize = size + 'px';
+        if (size <= 9) text.style.opacity = '0.55';
+        if (!triggered) {
+          triggered = true;
+          setTimeout(() => {
+            rescue.style.display = 'block';
+          }, 2200);
+        }
+      }
+
+      input.addEventListener('focus', shrink);
+      input.addEventListener('input', shrink);
+    }
+
+    // --- ÉTAPE 5 : T9 ---
+    function initT9Timer() {
+      t9Start = performance.now();
+      t9Answered = false;
+      t9Interval = setInterval(() => {
+        if (!t9Answered) {
+          const elapsed = ((performance.now() - t9Start) / 1000).toFixed(1);
+          document.getElementById('t9-clock').textContent = elapsed;
+        }
+      }, 100);
+    }
+
+    function checkT9(btn, isCorrect) {
+      const fb = document.getElementById('fb-step-5');
+      fb.classList.add('show');
+      if (isCorrect) {
+        t9Answered = true;
+        clearInterval(t9Interval);
+        const elapsed = ((performance.now() - t9Start) / 1000).toFixed(1);
+        btn.classList.add('correct');
+        fb.className = 'feedback success show';
+        fb.textContent = `Décodé en ${elapsed} s. Tu écrivais clairement des SMS à l'aveugle sous ta table au lycée.`;
+        document.getElementById('next-5').style.display = 'block';
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback error show';
+        fb.textContent = "Faux. Concentre-toi, ton Nokia 3310 te regarde.";
+      }
+    }
+
+    // --- ÉTAPE 6 : CRAYON / CASSETTE ---
+    function checkPencil(btn, choice) {
+      const fb = document.getElementById('fb-step-6');
+      const img = document.getElementById('pencil-img');
+      fb.classList.add('show');
+
+      if (choice === 'cassette') {
+        btn.classList.add('correct');
+        img.src = "https://us.123rf.com/450wm/wtolenaars/wtolenaars1312/wtolenaars131200009/24479999-retro-cassette-with-loose-tape-and-a-pencil-to-rewind-over-a-white-background.jpg";
+        img.alt = "Crayon rembobinant une cassette audio";
+        fb.className = 'feedback success show';
+        fb.textContent = "Validé. Le diamètre hexagonal était littéralement calibré pour ça.";
+        document.getElementById('next-6').style.display = 'block';
+      } else if (choice === 'bois') {
+        btn.classList.add('wrong');
+        fb.className = 'feedback error show';
+        fb.textContent = "Piège ! Ce n'est pas un débat Nord/Sud. Regarde mieux à quoi il servait vraiment.";
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback error show';
+        fb.textContent = "Toujours pas un débat de vocabulaire. Cherche plus loin dans ta mémoire analogique.";
+      }
+    }
+
+    // --- ÉTAPE 7 : FINAL + FAUX CHARGEMENT TERMINAL + VIDÉO ASCII + LIQUIDATION ---
+    function initFinal() {
+      document.getElementById('final-age').textContent = `${chosenAge} ans (± 1 an)`;
+      const screen = document.getElementById('ascii-screen');
+      screen.classList.add('logs-mode');
+      screen.textContent = "";
+
+      const bootLogs = [
+        `$ ./celebration_budget_0eur.sh --user=geoffroy`,
+        `[INFO] Checking exact_age... WARN (assuming ~${chosenAge})`,
+        `[EXEC] Removing youth_dependencies... DONE`,
+        `[EXEC] Installing lower_back_pain_v2.4... OK`,
+        `[WARN] hair_restoration.pkg -> 404 Not Found`,
+        `[INFO] Rendering cake_ascii.mp4 (0.00 EUR)...`
+      ];
+
+      let lineIdx = 0;
+      const logInterval = setInterval(() => {
+        screen.textContent += (lineIdx > 0 ? "\n" : "") + bootLogs[lineIdx];
+        lineIdx++;
+        if (lineIdx >= bootLogs.length) {
+          clearInterval(logInterval);
+          setTimeout(startAsciiCake, 850);
+        }
+      }, 520);
+    }
+
+    function startAsciiCake() {
+      const screen = document.getElementById('ascii-screen');
+      screen.classList.remove('logs-mode');
+
+      const frames = [
+`
+   .       *       .
+        (  (  (
+        |  |  |
+     .--'--'--'--.
+     |  ~ ~ ~ ~  |
+     |  44* ANS  |
+     '-----------'
+   BON ANNIVERSAIRE
+       GEOFFROY
+`,
+`
+   *       .       *
+        )  )  )
+        |  |  |
+     .--'--'--'--.
+     |  ~ ~ ~ ~  |
+     |  44* ANS  |
+     '-----------'
+   BON ANNIVERSAIRE
+       GEOFFROY
+`,
+`
+       .       *
+        (  )  (
+        |  |  |
+     .--'--'--'--.
+     |  ~ ~ ~ ~  |
+     |  44* ANS  |
+     '-----------'
+   BON ANNIVERSAIRE
+       GEOFFROY
+`
+      ];
+
+      let f = 0;
+      screen.textContent = frames[0].replace('44*', chosenAge + '*');
+      asciiInterval = setInterval(() => {
+        f = (f + 1) % frames.length;
+        screen.textContent = frames[f].replace('44*', chosenAge + '*');
+      }, 420);
+
+      // Apparition de l'encart liquidation 2,5 secondes après le début du gâteau
+      setTimeout(() => {
+        document.getElementById('liquidation-box').style.display = 'block';
+      }, 2500);
+    }
+
+    function revealSword() {
+      document.getElementById('btn-liquidation').style.display = 'none';
+      const reveal = document.getElementById('sword-reveal');
+      reveal.style.display = 'block';
+      reveal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>
