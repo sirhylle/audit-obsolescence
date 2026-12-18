@@ -528,7 +528,7 @@
       margin: 0;
     }
 
-    /* Encart One More Thing (Bollywood + Bilan Carbone) */
+    /* Encart One More Thing (Bollywood + Pochette + Lyrics + Download + RSE) */
     .onemorething-box {
       display: none;
       margin-top: 16px;
@@ -556,12 +556,118 @@
       line-height: 1.4;
     }
 
+    .album-card {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .album-cover {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #f472b6;
+      box-shadow: 0 6px 18px rgba(157, 23, 77, 0.22);
+      display: block;
+      margin: 0 auto 10px auto;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .album-cover.is-playing {
+      animation: coverPulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes coverPulse {
+      0%, 100% {
+        transform: scale(1.01);
+        box-shadow: 0 0 14px rgba(219, 39, 119, 0.45);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 0 26px rgba(219, 39, 119, 0.72);
+      }
+    }
+
+    .album-meta-title {
+      font-weight: 800;
+      font-size: 0.95em;
+      color: #831843;
+    }
+
+    .album-meta-artist {
+      font-size: 0.78em;
+      color: #9d174d;
+      margin-bottom: 8px;
+    }
+
     .btn-bollywood {
       background: #db2777;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    #bollywood-audio {
+      width: 100%;
+      height: 40px;
+      margin: 4px 0 8px 0;
+    }
+
+    .audio-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-secondary-pink {
+      padding: 9px 10px;
+      border: 1.5px solid #f472b6;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #9d174d;
+      font-size: 0.85em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .btn-secondary-pink:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary-pink.active {
+      background: #9d174d;
+      color: #ffffff;
+      border-color: #9d174d;
+    }
+
+    .btn-download {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #831843;
+      color: #ffffff;
+      font-size: 0.88em;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+
+    .btn-download:active {
+      opacity: 0.88;
+    }
+
+    .download-note {
+      font-size: 0.7em;
+      color: #9ca3af;
+      text-align: center;
+      margin: 5px 0 10px 0;
+      line-height: 1.3;
     }
 
     .equalizer {
@@ -570,7 +676,7 @@
       justify-content: center;
       gap: 4px;
       height: 22px;
-      margin-top: 12px;
+      margin: 8px 0 12px 0;
     }
 
     .equalizer.playing {
@@ -592,6 +698,51 @@
     @keyframes bounce {
       from { height: 4px; }
       to { height: 22px; }
+    }
+
+    .lyrics-details {
+      margin-top: 10px;
+      border: 1px solid #fbcfe8;
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .lyrics-details summary {
+      padding: 10px 12px;
+      font-size: 0.86em;
+      font-weight: 600;
+      color: #831843;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lyrics-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .lyrics-chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .lyrics-details[open] .lyrics-chevron {
+      transform: rotate(180deg);
+    }
+
+    .lyrics-body {
+      padding: 10px 12px 12px 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 0.8em;
+      line-height: 1.5;
+      color: #374151;
+      white-space: pre-wrap;
+      border-top: 1px dashed #fbcfe8;
+      -webkit-overflow-scrolling: touch;
     }
 
     .rse-box {
@@ -850,18 +1001,29 @@
           </div>
         </div>
 
-        <!-- ONE MORE THING : BOLLYWOOD + BILAN CARBONE / RSE -->
+        <!-- ONE MORE THING : BOLLYWOOD + POCHETTE + PAROLES + TÉLÉCHARGEMENT + BILAN CARBONE / RSE -->
         <div class="onemorething-box" id="onemorething-box">
           <div class="omt-title">🎬 One More Thing…</div>
           <p class="omt-text">
             Psst : comme la concurrence a placé la barre très haut sur le créneau Bollywood, on s'est permis une petite contre-attaque (100 % IA, 0 % sobriété).
           </p>
 
-          <audio id="bollywood-audio" src="./hymne.mp3" preload="auto"></audio>
+          <div class="album-card">
+            <img src="./album.jpg" alt="Pochette Bollywood Beats" class="album-cover" id="album-cover">
+            <div class="album-meta-title">One Suspicious Folder</div>
+            <div class="album-meta-artist">Geoffroy Records • Birthday Remix</div>
+          </div>
 
-          <button class="btn btn-bollywood" id="btn-bollywood" onclick="toggleBollywood()">
+          <button class="btn btn-bollywood" type="button" id="btn-bollywood" onclick="toggleBollywood()">
             🔊 Lancer la contre-attaque
           </button>
+
+          <audio id="bollywood-audio" src="./hymne.mp3" controls preload="metadata"></audio>
+
+          <div class="audio-controls-row">
+            <button class="btn-secondary-pink" type="button" onclick="replayBollywood()">↺ Rejouer</button>
+            <button class="btn-secondary-pink" type="button" id="btn-loop" onclick="toggleLoop()">🔁 Boucle : OFF</button>
+          </div>
 
           <div class="equalizer" id="equalizer">
             <div class="eq-bar"></div>
@@ -870,6 +1032,69 @@
             <div class="eq-bar"></div>
             <div class="eq-bar"></div>
           </div>
+
+          <a class="btn-download" href="./hymne.mp3" download="Bollywood_Beats_Geoffroy.mp3">
+            ⬇️ Télécharger le MP3 (garanti sans virus*)
+          </a>
+          <div class="download-note">*Vérifié à l'œil nu. (Si bloqué dans WhatsApp, ouvrir dans Chrome/Safari.)</div>
+
+          <details class="lyrics-details">
+            <summary>
+              <span>📜 Voir les paroles (livret officiel)</span>
+              <span class="lyrics-chevron">▾</span>
+            </summary>
+            <div class="lyrics-body">[Intro]
+Oh, Geoffroy!
+Well, look who’s older.
+We brought a cake,
+And one suspicious folder.
+
+[Verse 1]
+The Jira ticket said “Urgent,” the budget said “Zero,”
+We opened up the AI to play the birthday hero.
+One prompt, two prompts, nobody read the code,
+We pushed it straight to prod before the whole thing could explode!
+
+[Pre-Chorus]
+Turn off the antivirus!
+Just click the sketchy link!
+It’s definitely not a scam—
+(At least, that’s what we think…)
+
+[Chorus]
+Oh, Geoffroy! Happy birthday to you!
+We burned a tiny forest just to code this app for you!
+The datacenters melted, the rivers boiled dry,
+All for a dancing ASCII cake—don’t even ask us why!
+Oh, Geoffroy! Look who’s forty-four! (Or maybe forty-five?)
+Just click the link, do not redeem, and thank God you’re alive!
+
+[Verse 2]
+The servers are on fire, the GPUs are crying,
+A penguin lost its iceberg so your buttons would stop flying.
+We forgot your real age, we misspelled your name twice,
+No blacksmith for your sword, so this webpage will suffice!
+
+[Bridge]
+Wait… why is your laptop fan so loud?
+Is that a Trojan horse?
+No, Geoffroy… that’s just friendship!
+(And a memory leak!)
+
+[Final Chorus]
+Oh, Geoffroy! Happy birthday to you!
+We burned a tiny forest just to code this app for you!
+The polar bears are furious, the cloud bill is a crime,
+A masterpiece of legacy—we’ll patch it up next time!
+Oh, Geoffroy! Take a bow tonight!
+The code is full of warnings, but the vibe is dynamite!
+
+[Outro]
+Oh, Geoffroy!
+Well, look who’s older.
+Happy birthday…
+Now close that folder.</div>
+          </details>
 
           <div class="rse-box">
             <div class="rse-header">🌿 Bilan Carbone &amp; RSE de ce cadeau</div>
@@ -1264,25 +1489,56 @@
       }, 2000);
     }
 
-    function toggleBollywood() {
-      const audio = document.getElementById('bollywood-audio');
-      const btn = document.getElementById('btn-bollywood');
-      const eq = document.getElementById('equalizer');
+    // --- LECTEUR BOLLYWOOD (PLAY/PAUSE, REJOUER, BOUCLE, EFFETS) ---
+    const bollywoodAudio = document.getElementById('bollywood-audio');
+    const bollywoodBtn = document.getElementById('btn-bollywood');
+    const albumCover = document.getElementById('album-cover');
+    const eq = document.getElementById('equalizer');
 
-      if (audio.paused) {
-        audio.play();
-        btn.textContent = "⏸️ Mettre en pause la contre-attaque";
-        eq.classList.add('playing');
-      } else {
-        audio.pause();
-        btn.textContent = "🔊 Relancer la contre-attaque";
-        eq.classList.remove('playing');
+    bollywoodAudio.addEventListener('play', () => {
+      bollywoodBtn.textContent = "⏸️ Mettre en pause la contre-attaque";
+      eq.classList.add('playing');
+      albumCover.classList.add('is-playing');
+    });
+
+    bollywoodAudio.addEventListener('pause', () => {
+      eq.classList.remove('playing');
+      albumCover.classList.remove('is-playing');
+      if (!bollywoodAudio.ended) {
+        bollywoodBtn.textContent = bollywoodAudio.currentTime > 0
+          ? "▶️ Reprendre la contre-attaque"
+          : "🔊 Lancer la contre-attaque";
       }
+    });
 
-      audio.onended = () => {
-        btn.textContent = "🔁 Réécouter ce chef-d'œuvre";
-        eq.classList.remove('playing');
-      };
+    bollywoodAudio.addEventListener('ended', () => {
+      eq.classList.remove('playing');
+      albumCover.classList.remove('is-playing');
+      bollywoodBtn.textContent = "🔁 Réécouter ce chef-d'œuvre";
+    });
+
+    function toggleBollywood() {
+      if (bollywoodAudio.paused) {
+        bollywoodAudio.play().catch((err) => {
+          console.warn("Lecture audio impossible :", err);
+        });
+      } else {
+        bollywoodAudio.pause();
+      }
+    }
+
+    function replayBollywood() {
+      bollywoodAudio.currentTime = 0;
+      bollywoodAudio.play().catch((err) => {
+        console.warn("Lecture audio impossible :", err);
+      });
+    }
+
+    function toggleLoop() {
+      bollywoodAudio.loop = !bollywoodAudio.loop;
+      const btn = document.getElementById('btn-loop');
+      btn.textContent = bollywoodAudio.loop ? "🔁 Boucle : ON" : "🔁 Boucle : OFF";
+      btn.classList.toggle('active', bollywoodAudio.loop);
     }
   </script>
 </body>
