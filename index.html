@@ -63,7 +63,7 @@
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
       overflow: hidden;
       font-size: calc(15px * var(--font-scale));
-      transition: font-size 0.3s ease;
+      transition: font-size 0.25s ease;
     }
 
     .top-bar {
@@ -118,14 +118,14 @@
     h1 {
       font-size: 1.25em;
       margin: 0 0 8px 0;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .subtitle {
       color: var(--muted);
       font-size: 0.92em;
       margin: 0 0 18px 0;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .btn {
@@ -210,71 +210,120 @@
     /* Step 1: Age Slider */
     .age-display {
       text-align: center;
-      font-size: 3em;
+      font-size: 2.8em;
       font-weight: 800;
-      margin: 12px 0 4px 0;
+      margin: 10px 0 4px 0;
       font-variant-numeric: tabular-nums;
+      line-height: 1.1;
     }
 
     .age-comment {
       text-align: center;
-      font-size: 0.85em;
+      font-size: 0.82em;
       color: var(--muted);
-      min-height: 20px;
-      margin-bottom: 16px;
+      min-height: 22px;
+      margin-bottom: 14px;
+      font-weight: 500;
     }
 
     input[type="range"] {
       width: 100%;
-      margin: 10px 0 22px 0;
+      margin: 10px 0 20px 0;
       accent-color: var(--primary);
-      height: 8px;
+      height: 10px;
     }
 
-    /* Step 2: Bad UI Month-Year Scroll */
+    /* Step 2: Bad UI Wheel Picker */
     .year-banner {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       color: #1e3a8a;
       padding: 10px 12px;
       border-radius: 8px;
-      font-size: 0.86em;
+      font-size: 0.82em;
       min-height: 48px;
       display: flex;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       font-weight: 500;
     }
 
-    .year-scroller {
-      height: 215px;
-      overflow-y: auto;
+    .wheel-wrapper {
+      position: relative;
+      height: 220px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: #fafafa;
+      border-radius: 12px;
+      background: #f9fafb;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .wheel-highlight {
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      right: 10px;
+      height: 46px;
+      transform: translateY(-50%);
+      background: rgba(29, 78, 216, 0.08);
+      border-top: 1.5px solid rgba(29, 78, 216, 0.35);
+      border-bottom: 1.5px solid rgba(29, 78, 216, 0.35);
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .wheel-mask-top,
+    .wheel-mask-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 76px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .wheel-mask-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(249, 250, 251, 0.96) 15%, rgba(249, 250, 251, 0));
+    }
+
+    .wheel-mask-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(249, 250, 251, 0.96) 15%, rgba(249, 250, 251, 0));
+    }
+
+    .year-scroller {
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
       -webkit-overflow-scrolling: touch;
+      padding: 87px 0;
+      scrollbar-width: none;
+    }
+
+    .year-scroller::-webkit-scrollbar {
+      display: none;
     }
 
     .year-item {
-      height: 52px;
-      padding: 0 16px;
-      border-bottom: 1px solid #eee;
+      height: 46px;
+      scroll-snap-align: center;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.98em;
+      font-size: 0.95em;
+      font-weight: 500;
+      color: #6b7280;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.15s, font-weight 0.15s, transform 0.15s;
+      user-select: none;
     }
 
-    .year-item:active {
-      background: #e5e7eb;
-    }
-
-    .year-tag {
-      font-size: 0.72em;
-      font-weight: 400;
-      color: var(--muted);
+    .year-item.selected {
+      color: #111827;
+      font-weight: 700;
+      transform: scale(1.06);
     }
 
     /* Media / SVG Container */
@@ -366,7 +415,7 @@
       justify-content: space-between;
       padding: 9px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.9em;
+      font-size: 0.85em;
     }
 
     .stat-val {
@@ -413,7 +462,7 @@
       line-height: 1.3;
       white-space: pre;
       text-align: center;
-      min-height: 190px;
+      min-height: 195px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -442,7 +491,7 @@
     }
 
     .liquidation-title {
-      font-size: 0.8em;
+      font-size: 0.78em;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -452,7 +501,7 @@
     }
 
     .liquidation-text {
-      font-size: 0.88em;
+      font-size: 0.85em;
       color: #78350f;
       margin: 0 0 12px 0;
       line-height: 1.4;
@@ -522,18 +571,25 @@
         </div>
       </div>
 
-      <!-- ÉTAPE 2 : SCROLL MOIS/ANNÉE FAÇON BAD UI -->
+      <!-- ÉTAPE 2 : ROUE ANNÉE - MOIS FAÇON BAD UI -->
       <div class="step" id="step-2">
         <h1>Mois et année de naissance</h1>
         <p class="subtitle">
-          Sélectionnez précisément votre mois de naissance dans la liste ci-dessous. (Pas de barre de recherche, désolé.)
+          Faites tourner la roue jusqu'à votre mois de naissance. (Pas de clavier, désolé.)
         </p>
 
         <div class="year-banner" id="year-banner">
-          Départ : Décembre 2026. Oui, c'est mois par mois. Bon courage.
+          Départ : 2026 - Décembre. Oui, c'est mois par mois. Bon courage.
         </div>
 
-        <div class="year-scroller" id="year-scroller"></div>
+        <div class="wheel-wrapper">
+          <div class="wheel-mask-top"></div>
+          <div class="wheel-highlight"></div>
+          <div class="wheel-mask-bottom"></div>
+          <div class="year-scroller" id="year-scroller"></div>
+        </div>
+
+        <button class="btn" id="btn-wheel-confirm" onclick="confirmWheelDate()">Valider : 2026 - Décembre</button>
 
         <div class="feedback" id="fb-step-2"></div>
         <div class="next-wrap" id="next-2">
@@ -693,7 +749,7 @@
           </button>
 
           <div class="sword-reveal" id="sword-reveal">
-            <img src="epee.jpg" alt="Reliquat de l'épée des 40 ans">
+            <img src="./epee.jpg" alt="Reliquat de l'épée des 40 ans">
             <p class="sword-caption">
               On a fait au mieux avec le budget restant sur Temu. Tous nos noms sont bien gravés sur la lame (mais faut prévoir une bonne loupe).
             </p>
@@ -743,12 +799,14 @@
 
     // TODO: demander discrètement à sa femme son vrai âge pour l'an prochain
     let chosenAge = 42;
+    let wheelSelectedYear = 2026;
+    let wheelSelectedMonth = "Décembre";
     let t9Interval = null;
     let t9Start = 0;
     let t9Answered = false;
     let asciiInterval = null;
 
-    // --- ÉTAPE 1 : SLIDER ---
+    // --- ÉTAPE 1 : SLIDER (GROSSISSEMENT BIEN MARQUÉ) ---
     const ageSlider = document.getElementById('age-slider');
     const ageVal = document.getElementById('age-val');
     const ageComment = document.getElementById('age-comment');
@@ -757,16 +815,22 @@
       chosenAge = parseInt(ageSlider.value, 10);
       ageVal.textContent = chosenAge;
 
-      const progress = (chosenAge - 42) / 3;
-      document.body.style.backgroundColor = `rgb(${243 + Math.round(progress * 8)}, ${244 - Math.round(progress * 6)}, ${246 - Math.round(progress * 32)})`;
-      document.documentElement.style.setProperty('--font-scale', (1 + progress * 0.14).toFixed(2));
-
+      const scales = { 42: 1.0, 43: 1.18, 44: 1.36, 45: 1.55 };
+      const bgColors = {
+        42: "rgb(243, 244, 246)",
+        43: "rgb(248, 243, 228)",
+        44: "rgb(252, 240, 206)",
+        45: "rgb(254, 234, 180)"
+      };
       const comments = {
         42: "Affichage standard",
-        43: "Zoom confort +5 % activé",
-        44: "Mode confort visuel + filtre anti-lumière bleue",
-        45: "Mode « Grands Caractères » activé par précaution"
+        43: "Zoom confort +18 % activé",
+        44: "Mode presbytie + filtre anti-lumière bleue",
+        45: "MODE GRANDS CARACTÈRES ACTIVÉ"
       };
+
+      document.body.style.backgroundColor = bgColors[chosenAge];
+      document.documentElement.style.setProperty('--font-scale', scales[chosenAge]);
       ageComment.textContent = comments[chosenAge];
     });
 
@@ -779,6 +843,11 @@
 
     // --- NAVIGATION ---
     function goToStep(num) {
+      // On calme légèrement le zoom excessif après l'étape 1 pour garder le reste lisible
+      if (num > 1 && chosenAge >= 44) {
+        document.documentElement.style.setProperty('--font-scale', '1.12');
+      }
+
       document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
       document.getElementById('step-' + num).classList.add('active');
 
@@ -786,27 +855,28 @@
       document.getElementById('step-badge').textContent = num <= 6 ? `${num} / 6` : 'FIN';
       document.getElementById('progress-fill').style.width = `${Math.min(((num - 1) / 6) * 100, 100)}%`;
 
-      if (num === 2) initYearScroller();
+      if (num === 2) initYearWheel();
       if (num === 4) initPresbyopia();
       if (num === 5) initT9Timer();
       if (num === 7) initFinal();
     }
 
-    // --- ÉTAPE 2 : SCROLL MOIS/ANNÉE (BAD UI) ---
-    let scrollerInitialized = false;
-    function initYearScroller() {
-      if (scrollerInitialized) return;
-      scrollerInitialized = true;
+    // --- ÉTAPE 2 : ROUE ANNÉE - MOIS (BAD UI) ---
+    let wheelInitialized = false;
+    function initYearWheel() {
+      if (wheelInitialized) return;
+      wheelInitialized = true;
 
       const scroller = document.getElementById('year-scroller');
       const banner = document.getElementById('year-banner');
+      const confirmBtn = document.getElementById('btn-wheel-confirm');
       const months = [
         "Décembre", "Novembre", "Octobre", "Septembre", "Août", "Juillet",
         "Juin", "Mai", "Avril", "Mars", "Février", "Janvier"
       ];
 
       const milestones = {
-        2026: "Départ : Décembre 2026. Oui, c'est mois par mois. Bon courage.",
+        2026: "Départ : 2026 - Décembre. Oui, c'est mois par mois. Bon courage.",
         2023: "On descend doucement… (un peu long, non ?)",
         2020: "2020 : le confinement, déjà 6 ans.",
         2016: "2016 : Pokémon Go, c'était il y a 10 ans.",
@@ -821,40 +891,53 @@
         1982: "1982 : zone de datation critique atteinte."
       };
 
+      const itemsData = [];
       const frag = document.createDocumentFragment();
       for (let y = 2026; y >= 1978; y--) {
         for (let m = 0; m < 12; m++) {
           const div = document.createElement('div');
           div.className = 'year-item';
-          div.innerHTML = `<span>${months[m]} ${y}</span><span class="year-tag">Choisir</span>`;
-          div.onclick = () => selectYear(months[m], y);
+          div.textContent = `${y} - ${months[m]}`;
           frag.appendChild(div);
+          itemsData.push({ year: y, month: months[m], el: div });
         }
       }
       scroller.appendChild(frag);
+      itemsData[0].el.classList.add('selected');
+
+      let lastIdx = 0;
+      const itemHeight = 46;
 
       scroller.addEventListener('scroll', () => {
-        const idx = Math.floor(scroller.scrollTop / 52);
-        const currentYear = 2026 - Math.floor(idx / 12);
+        const idx = Math.max(0, Math.min(itemsData.length - 1, Math.round(scroller.scrollTop / itemHeight)));
+        if (idx !== lastIdx) {
+          itemsData[lastIdx].el.classList.remove('selected');
+          itemsData[idx].el.classList.add('selected');
+          lastIdx = idx;
 
-        const keys = Object.keys(milestones).map(Number).sort((a, b) => b - a);
-        for (const k of keys) {
-          if (currentYear <= k) {
-            banner.textContent = milestones[k];
+          wheelSelectedYear = itemsData[idx].year;
+          wheelSelectedMonth = itemsData[idx].month;
+          confirmBtn.textContent = `Valider : ${wheelSelectedYear} - ${wheelSelectedMonth}`;
+
+          const keys = Object.keys(milestones).map(Number).sort((a, b) => b - a);
+          for (const k of keys) {
+            if (wheelSelectedYear <= k) {
+              banner.textContent = milestones[k];
+            }
           }
         }
       });
     }
 
-    function selectYear(month, year) {
+    function confirmWheelDate() {
       const fb = document.getElementById('fb-step-2');
       fb.classList.add('show');
-      if (year > 1990) {
+      if (wheelSelectedYear > 1990) {
         fb.className = 'feedback error show';
-        fb.textContent = `${month} ${year} ? Allez, un peu de sérieux, continue de scroller.`;
+        fb.textContent = `${wheelSelectedYear} - ${wheelSelectedMonth} ? Allez, un peu de sérieux, continue de tourner la roue.`;
       } else {
         fb.className = 'feedback success show';
-        fb.textContent = `${month} ${year} enregistré. Distance de scroll compatible avec un utilisateur né avant le Wi-Fi.`;
+        fb.textContent = `${wheelSelectedYear} - ${wheelSelectedMonth} enregistré. Distance de scroll compatible avec un utilisateur né avant le Wi-Fi.`;
         document.getElementById('next-2').style.display = 'block';
       }
     }
@@ -954,7 +1037,7 @@
       }
     }
 
-    // --- ÉTAPE 7 : FINAL + FAUX CHARGEMENT TERMINAL + VIDÉO ASCII + LIQUIDATION ---
+    // --- ÉTAPE 7 : FINAL + FAUX CHARGEMENT TERMINAL (RYTHME PLUS LENT) + ASCII + LIQUIDATION ---
     function initFinal() {
       document.getElementById('final-age').textContent = `${chosenAge} ans (± 1 an)`;
       const screen = document.getElementById('ascii-screen');
@@ -971,14 +1054,18 @@
       ];
 
       let lineIdx = 0;
+      // Première ligne affichée immédiatement, puis 1,15 s de pause entre chaque ligne
+      screen.textContent = bootLogs[0];
+      lineIdx = 1;
+
       const logInterval = setInterval(() => {
-        screen.textContent += (lineIdx > 0 ? "\n" : "") + bootLogs[lineIdx];
+        screen.textContent += "\n" + bootLogs[lineIdx];
         lineIdx++;
         if (lineIdx >= bootLogs.length) {
           clearInterval(logInterval);
-          setTimeout(startAsciiCake, 850);
+          setTimeout(startAsciiCake, 1400);
         }
-      }, 520);
+      }, 1150);
     }
 
     function startAsciiCake() {
@@ -1028,7 +1115,6 @@
         screen.textContent = frames[f].replace('44*', chosenAge + '*');
       }, 420);
 
-      // Apparition de l'encart liquidation 2,5 secondes après le début du gâteau
       setTimeout(() => {
         document.getElementById('liquidation-box').style.display = 'block';
       }, 2500);
